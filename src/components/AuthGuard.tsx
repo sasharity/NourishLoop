@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -8,15 +8,13 @@ import {
   isPublicAuthRoute,
 } from "@/lib/auth-routes";
 
-/** Client-side session guard that redirects unauthenticated users to /login. */
-export function AuthGuard({ children }: { children: ReactNode }) {
+function AuthSessionWatcher() {
   const pathname = usePathname();
   const router = useRouter();
-  const isPublic = isPublicAuthRoute(pathname);
-
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
+    if (isPublicAuthRoute(pathname)) return;
+
     let active = true;
     const supabase = createClient();
 
@@ -27,30 +25,16 @@ export function AuthGuard({ children }: { children: ReactNode }) {
     }
 
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!active) return;
-
-      if (user) {
-        setIsAuthenticated(true);
-      } else {
-        setIsAuthenticated(false);
-        if (!isPublic) {
-          redirectToLogin();
-        }
+      if (active && !user) {
+        redirectToLogin();
       }
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-
-      if (session?.user) {
-        setIsAuthenticated(true);
-      } else {
-        setIsAuthenticated(false);
-        if (!isPublic) {
-          redirectToLogin();
-        }
+      if (active && !session?.user) {
+        redirectToLogin();
       }
     });
 
@@ -58,11 +42,19 @@ export function AuthGuard({ children }: { children: ReactNode }) {
       active = false;
       subscription.unsubscribe();
     };
-  }, [isPublic, pathname, router]);
+  }, [pathname, router]);
 
-  if (!isPublic && !isAuthenticated) {
-    return null;
-  }
+  return null;
+}
 
-  return <>{children}</>;
+/** Client-side session guard that redirects unauthenticated users to /login. */
+export function AuthGuard({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <Suspense fallback={null}>
+        <AuthSessionWatcher />
+      </Suspense>
+      {children}
+    </>
+  );
 }
