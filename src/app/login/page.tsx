@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { sanitizeNextPath } from '@/lib/auth-routes';
 import TurnstileWidget from '@/components/TurnstileWidget';
 
 export default function LoginPage() {
@@ -38,7 +39,11 @@ export default function LoginPage() {
         return;
       }
 
-      router.push('/');
+      const nextParam =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('next')
+          : null;
+      router.push(sanitizeNextPath(nextParam));
       router.refresh();
     } catch {
       setMessage('Unable to connect. Please try again.');
