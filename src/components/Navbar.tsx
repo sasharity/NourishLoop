@@ -12,7 +12,7 @@ const links = [
   { label: "Recipes", href: "/recipes", icon: "recipes" },
   { label: "Favorites", href: "/favorites", icon: "favorites" },
   { label: "Meal Planner", href: "/meal-planner", icon: "planner" },
-  { label: "Shopping List", href: "/#shopping-list", icon: "shopping" },
+  { label: "Shopping List", href: "/shopping-list", icon: "shopping" },
 ] as const;
 
 function NavIcon({ name }: { name: (typeof links)[number]["icon"] | "login" | "logout" }) {

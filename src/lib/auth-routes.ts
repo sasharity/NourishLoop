@@ -3,6 +3,7 @@ export const PUBLIC_AUTH_ROUTES = [
   "/signup",
   "/forgot-password",
   "/reset-password",
+  "/offline",
 ] as const;
 
 const AUTH_ENTRY_ROUTES = ["/login", "/signup", "/forgot-password"] as const;
