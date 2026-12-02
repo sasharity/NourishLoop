@@ -1,6 +1,7 @@
-const CACHE_NAME = "nourish-loop-static-v1";
+const CACHE_NAME = "nourish-loop-static-v2";
 const STATIC_ASSETS = [
   "/manifest.webmanifest",
+  "/offline.html",
   "/icon-192x192.png",
   "/icon-512x512.png",
   "/apple-touch-icon.png",
@@ -33,8 +34,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache navigation requests so server auth redirects always apply.
+  // Never cache navigation requests so server auth redirects always apply,
+  // but serve the offline fallback screen when the network is unreachable.
   if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const fallback = await caches.match("/offline.html");
+        return fallback || Response.error();
+      })
+    );
     return;
   }
 
