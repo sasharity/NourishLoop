@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import RecipeCard from "@/components/RecipeCard";
@@ -84,10 +85,34 @@ function RecipesContent() {
       <Navbar />
 
       <main className="page-container">
-        <section className="library-heading">
-          <span className="eyebrow">CURATED KITCHEN</span>
-          <h1>Explore Recipes</h1>
-          <p>Nutritious, chef-crafted meals designed for daily balance.</p>
+        <section className="library-heading flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="eyebrow">CURATED KITCHEN</span>
+            <h1>Explore Recipes</h1>
+            <p>Nutritious, chef-crafted meals designed for daily balance.</p>
+          </div>
+
+          <Link
+            href="/recipes/new"
+            aria-label="Create new recipe"
+            className="inline-flex items-center gap-2 rounded-full bg-[var(--green)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--green-dark)]"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Add Recipe</span>
+          </Link>
         </section>
 
         <section className="library-controls">

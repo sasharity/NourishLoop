@@ -60,8 +60,23 @@ export default function MealPlannerPage() {
       setTodayKey(dateKey(now));
 
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) setMeals(JSON.parse(saved));
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from("meal_plans")
+          .select("id, recipe_id, date, type");
+
+        if (error) {
+          console.error("Could not load meal plan:", error.message);
+        } else if (active && data) {
+          setMeals(
+            data.map((row) => ({
+              id: row.id,
+              recipeId: row.recipe_id,
+              date: row.date,
+              type: row.type as MealType,
+            }))
+          );
+        }
       } catch {
         console.error("Could not load meal plan.");
       }
@@ -119,16 +134,6 @@ export default function MealPlannerPage() {
     loadRecipes();
   }, []);
 
-  // Save changes to browser storage
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(meals));
-    } catch {
-      console.error("Could not save meal plan.");
-    }
-  }, [meals, loaded]);
-
   const days = useMemo(() => {
     if (!week) return [];
     return Array.from({ length: 7 }, (_, i) => {
@@ -143,30 +148,67 @@ export default function MealPlannerPage() {
     setModalOpen(true);
   }
 
-  function addMeal(recipeId: string) {
+  async function addMeal(recipeId: string) {
     if (!recipeId || !selectedSlot) return;
 
-    setMeals((current) => [
-      ...current,
-      {
-        id: crypto.randomUUID(),
-        date: selectedSlot.date,
-        type: selectedSlot.type,
-        recipeId,
-      },
-    ]);
+    const newId = crypto.randomUUID();
+    const newMeal: Meal = {
+      id: newId,
+      date: selectedSlot.date,
+      type: selectedSlot.type,
+      recipeId,
+    };
+
+    setMeals((current) => [...current, newMeal]);
+
+    const supabase = createClient();
+    const { error } = await supabase.from("meal_plans").insert({
+      id: newId,
+      recipe_id: recipeId,
+      date: selectedSlot.date,
+      type: selectedSlot.type,
+    });
+
+    if (error) {
+      console.error("Could not add meal:", error.message);
+      setMeals((current) => current.filter((m) => m.id !== newId));
+    }
   }
 
-  function moveMeal(id: string, date: string, type: MealType) {
+  async function moveMeal(id: string, date: string, type: MealType) {
+    const previous = meals;
     setMeals((current) =>
       current.map((meal) =>
         meal.id === id ? { ...meal, date, type } : meal
       )
     );
+
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("meal_plans")
+      .update({ date, type })
+      .eq("id", id);
+
+    if (error) {
+      console.error("Could not move meal:", error.message);
+      setMeals(previous);
+    }
   }
 
-  function removeMeal(id: string) {
+  async function removeMeal(id: string) {
+    const previous = meals;
     setMeals((current) => current.filter((meal) => meal.id !== id));
+
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("meal_plans")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      console.error("Could not remove meal:", error.message);
+      setMeals(previous);
+    }
   }
 
   const recipeMap = useMemo(() => {
