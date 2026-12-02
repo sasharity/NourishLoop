@@ -27,8 +27,53 @@ type IngredientRow = {
   recipe_id: string;
   name: string;
   quantity: string | number;
-  unit: string;
 };
+
+function parseIngredientQuantity(raw: string | number | null | undefined): {
+  quantity: number;
+  unit: string;
+} {
+  if (raw == null) {
+    return { quantity: 1, unit: "" };
+  }
+
+  if (typeof raw === "number") {
+    return {
+      quantity: Number.isFinite(raw) ? raw : 1,
+      unit: "",
+    };
+  }
+
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { quantity: 1, unit: "" };
+  }
+
+  // Match mixed fraction ("1 1/2"), simple fraction ("1/2"), or decimal/integer ("2.5", "3")
+  const match = trimmed.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(.*)$/);
+  if (!match) {
+    return { quantity: 1, unit: trimmed };
+  }
+
+  const [, numPart, rest] = match;
+  let quantity = 1;
+
+  if (numPart.includes(" ")) {
+    const [whole, frac] = numPart.split(/\s+/);
+    const [num, den] = frac.split("/").map(Number);
+    quantity = Number(whole) + (den ? num / den : 0);
+  } else if (numPart.includes("/")) {
+    const [num, den] = numPart.split("/").map(Number);
+    quantity = den ? num / den : 1;
+  } else {
+    quantity = Number(numPart);
+  }
+
+  return {
+    quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
+    unit: rest.trim(),
+  };
+}
 
 const MEAL_PLAN_KEY = "nourish-loop-meal-plan";
 const SHOPPING_LIST_KEY = "nourish-loop-shopping-list";
@@ -90,9 +135,10 @@ async function generateShoppingItems(
     return [];
   }
 
-  const { data, error } = await supabase
+  const supabaseClient = createClient();
+  const { data, error } = await supabaseClient
     .from("ingredients")
-    .select("recipe_id, name, quantity, unit")
+    .select("recipe_id, name, quantity")
     .in("recipe_id", recipeIds);
 
   if (error) {
@@ -103,15 +149,11 @@ async function generateShoppingItems(
   const grouped = new Map<string, ShoppingItem>();
 
   ingredients.forEach((ingredient) => {
-    const name = ingredient.name.trim();
-    const unit = ingredient.unit.trim();
+    const name = (ingredient.name ?? "").trim();
+    if (!name) return;
+    const { quantity, unit } = parseIngredientQuantity(ingredient.quantity);
 
     const key = `${name.toLowerCase()}-${unit.toLowerCase()}`;
-    const quantity = Number(ingredient.quantity);
-
-    if (!Number.isFinite(quantity)) {
-      return;
-    }
 
     if (grouped.has(key)) {
       grouped.get(key)!.quantity += quantity;
@@ -362,7 +404,13 @@ export default function ShoppingListPage() {
         JSON.stringify(shoppingLists)
       );
     } catch (error) {
-      console.error("Could not regenerate shopping list:", error);
+      const message =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" && error !== null && "message" in error
+            ? String((error as { message: unknown }).message)
+            : JSON.stringify(error);
+      console.error("Could not regenerate shopping list:", message, error);
     } finally {
       setLoading(false);
     }

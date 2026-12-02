@@ -30,3 +30,5 @@ drop policy if exists "meal_plans_delete_own" on public.meal_plans;
 create policy "meal_plans_delete_own"
   on public.meal_plans for delete
   using (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.meal_plans to authenticated;

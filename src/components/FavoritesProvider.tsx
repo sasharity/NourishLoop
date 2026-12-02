@@ -19,8 +19,6 @@ const FavoritesContext = createContext<FavoritesContextType | undefined>(
   undefined
 );
 
-const STORAGE_KEY = "nourish-loop-favorites";
-
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
@@ -32,12 +30,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       setUserId(uid);
 
       if (!uid) {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          setFavorites(saved ? JSON.parse(saved) : []);
-        } catch {
-          setFavorites([]);
-        }
+        setFavorites([]);
         return;
       }
 
@@ -70,21 +63,14 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function toggleFavorite(id: string) {
+    if (!userId) return;
+
     const currentlyFavorite = favorites.includes(id);
     const nextFavorites = currentlyFavorite
       ? favorites.filter((item) => item !== id)
       : [...favorites, id];
 
     setFavorites(nextFavorites);
-
-    if (!userId) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextFavorites));
-      } catch {
-        console.error("Could not save favorites.");
-      }
-      return;
-    }
 
     const supabase = createClient();
 
