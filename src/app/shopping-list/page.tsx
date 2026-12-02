@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { supabase } from "@/lib/supabase";
 
@@ -139,18 +140,31 @@ export default function ShoppingListPage() {
   const [itemUnit, setItemUnit] = useState("");
 
   useEffect(() => {
-  setWeek(getMonday(new Date()));
+    let active = true;
 
-  try {
-    const savedMeals = localStorage.getItem(MEAL_PLAN_KEY);
+    async function initClientState() {
+      await Promise.resolve();
+      if (!active) return;
 
-    if (savedMeals) {
-      setMeals(JSON.parse(savedMeals));
+      setWeek(getMonday(new Date()));
+
+      try {
+        const savedMeals = localStorage.getItem(MEAL_PLAN_KEY);
+
+        if (savedMeals) {
+          setMeals(JSON.parse(savedMeals));
+        }
+      } catch (error) {
+        console.error("Could not load saved meals:", error);
+      }
     }
-  } catch (error) {
-    console.error("Could not load saved meals:", error);
-  }
-}, []);
+
+    initClientState();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!week) return;
@@ -242,6 +256,18 @@ export default function ShoppingListPage() {
     saveItemsForWeek(updatedItems);
   }
 
+  function removeItem(itemId: string) {
+    const updatedItems = items.filter((item) => item.id !== itemId);
+    setItems(updatedItems);
+    saveItemsForWeek(updatedItems);
+  }
+
+  function clearPurchased() {
+    const updatedItems = items.filter((item) => !item.purchased);
+    setItems(updatedItems);
+    saveItemsForWeek(updatedItems);
+  }
+
   function addManualItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -329,129 +355,253 @@ export default function ShoppingListPage() {
     }
   }
 
+  const purchasedCount = items.filter((item) => item.purchased).length;
+  const progressPercent =
+    items.length > 0 ? Math.round((purchasedCount / items.length) * 100) : 0;
+
   return (
     <>
       <Navbar />
 
-      <main className="page-container">
-        <h1>My Shopping List</h1>
-        <p>Generate a shopping list from your weekly meal plan.</p>
+      <main className="page-container space-y-6 pb-28">
+        <header>
+          <span className="eyebrow">WEEKLY GROCERIES</span>
+          <h1 className="text-3xl font-bold text-emerald-950">
+            My Shopping List
+          </h1>
+          <p className="text-sm text-gray-600">
+            Automatically gathered from your weekly meal plan, plus any extra
+            items you add.
+          </p>
+        </header>
 
         {week && (
-          <div className="shopping-week-navigation">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-gray-200 bg-white p-3 shadow-xs">
             <button
               type="button"
               onClick={() => setWeek(changeWeek(week, -1))}
+              className="justify-self-start whitespace-nowrap rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-800 transition hover:bg-gray-50 sm:px-3 sm:text-sm"
             >
-              Previous Week
+              ← Previous
             </button>
 
-            <h2>{formatWeekRange(week)}</h2>
+            <strong className="whitespace-nowrap text-center text-xs font-semibold text-emerald-900 sm:text-base">
+              {formatWeekRange(week)}
+            </strong>
 
             <button
               type="button"
               onClick={() => setWeek(changeWeek(week, 1))}
+              className="justify-self-end whitespace-nowrap rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-800 transition hover:bg-gray-50 sm:px-3 sm:text-sm"
             >
-              Next Week
+              Next →
             </button>
           </div>
         )}
 
         {loading ? (
-          <p>Loading your shopping list...</p>
+          <div className="state-card">
+            <p>Loading your shopping list...</p>
+          </div>
         ) : (
           <>
-            <section>
-              <h2>Add Shopping Item</h2>
+            {/* Add Shopping Item */}
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs">
+              <h2 className="!mb-4 text-lg font-bold text-emerald-950">
+                Add Shopping Item
+              </h2>
 
-              <form onSubmit={addManualItem}>
+              <form
+                onSubmit={addManualItem}
+                className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end"
+              >
                 <div>
-                  <label htmlFor="item-name">Item name</label>
+                  <label
+                    htmlFor="item-name"
+                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-emerald-900"
+                  >
+                    Item name
+                  </label>
                   <input
                     id="item-name"
                     type="text"
                     value={itemName}
                     onChange={(event) => setItemName(event.target.value)}
-                    placeholder="e.g. Bread"
+                    placeholder="e.g. Sourdough bread"
                     required
+                    className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-700 focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="item-quantity">Quantity</label>
+                  <label
+                    htmlFor="item-quantity"
+                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-emerald-900"
+                  >
+                    Quantity
+                  </label>
                   <input
                     id="item-quantity"
                     type="number"
                     min="0.01"
                     step="any"
                     value={itemQuantity}
-                    onChange={(event) =>
-                      setItemQuantity(event.target.value)
-                    }
+                    onChange={(event) => setItemQuantity(event.target.value)}
                     required
+                    className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 text-sm text-gray-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="item-unit">Unit</label>
+                  <label
+                    htmlFor="item-unit"
+                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-emerald-900"
+                  >
+                    Unit
+                  </label>
                   <input
                     id="item-unit"
                     type="text"
                     value={itemUnit}
                     onChange={(event) => setItemUnit(event.target.value)}
-                    placeholder="e.g. pieces, kg, packs"
+                    placeholder="e.g. pcs, kg, g"
                     required
+                    className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-700 focus:bg-white focus:outline-none"
                   />
                 </div>
 
-                <button type="submit">Add Item</button>
+                <button
+                  type="submit"
+                  className="h-11 rounded-xl bg-emerald-900 px-5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+                >
+                  + Add Item
+                </button>
               </form>
             </section>
 
-            <section>
-              <h2>Weekly Ingredients</h2>
+            {/* Weekly Ingredients */}
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                <div>
+                  <h2 className="text-lg font-bold text-emerald-950">
+                    Weekly Ingredients
+                  </h2>
+                  <p className="mt-0.5 text-xs text-gray-600">
+                    {items.length === 0
+                      ? "No items for this week yet"
+                      : `${purchasedCount} of ${items.length} items checked off`}
+                  </p>
+                </div>
 
-              <button
-                type="button"
-                onClick={regenerateList}
-                disabled={loading}
-              >
-                Regenerate List
-              </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {purchasedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearPurchased}
+                      className="rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50"
+                    >
+                      Clear Checked
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={regenerateList}
+                    disabled={loading}
+                    className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100"
+                  >
+                    ↻ Regenerate List
+                  </button>
+                </div>
+              </div>
+
+              {items.length > 0 && (
+                <div className="mb-4">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100">
+                    <div
+                      className="h-full rounded-full bg-emerald-800 transition-all duration-300"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                </div>
+              )}
 
               {items.length === 0 ? (
-                <p>
-                  No ingredients found. Add meals to your Meal Planner
-                  or add a shopping item above.
-                </p>
+                <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/60 px-6 py-10 text-center">
+                  <p className="text-sm font-medium text-gray-700">
+                    No ingredients found for this week.
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Plan meals in your Meal Planner or add a custom item above.
+                  </p>
+                  <Link
+                    href="/meal-planner"
+                    className="mt-4 inline-flex items-center rounded-xl bg-emerald-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800"
+                  >
+                    Go to Meal Planner →
+                  </Link>
+                </div>
               ) : (
-                items.map((item) => (
-                  <div key={item.id} className="shopping-list-item">
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={item.purchased}
-                        onChange={(event) =>
-                          togglePurchased(item.id, event.target.checked)
-                        }
-                      />
+                <ul className="space-y-2">
+                  {items.map((item) => (
+                    <li
+                      key={item.id}
+                      className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition ${
+                        item.purchased
+                          ? "border-emerald-100 bg-emerald-50/40"
+                          : "border-gray-200 bg-white hover:border-emerald-300"
+                      }`}
+                    >
+                      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={item.purchased}
+                          onChange={(event) =>
+                            togglePurchased(item.id, event.target.checked)
+                          }
+                          className="h-4 w-4 shrink-0 cursor-pointer rounded border-gray-300 accent-emerald-900"
+                        />
 
-                      <span
-                        style={{
-                          textDecoration: item.purchased
-                            ? "line-through"
-                            : "none",
-                        }}
-                      >
-                        {item.name}
-                      </span>
-                    </label>
+                        <span
+                          className={`truncate text-sm font-medium ${
+                            item.purchased
+                              ? "text-gray-500 line-through"
+                              : "text-gray-900"
+                          }`}
+                        >
+                          {item.name}
+                        </span>
 
-                    <span>
-                      {item.quantity} {item.unit}
-                    </span>
-                  </div>
-                ))
+                        {item.manual && (
+                          <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600">
+                            Custom
+                          </span>
+                        )}
+                      </label>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                            item.purchased
+                              ? "bg-gray-100 text-gray-500"
+                              : "bg-emerald-50 text-emerald-900"
+                          }`}
+                        >
+                          {item.quantity} {item.unit}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.id)}
+                          aria-label={`Remove ${item.name}`}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg text-sm font-bold text-gray-400 transition hover:bg-red-50 hover:text-red-600"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               )}
             </section>
           </>

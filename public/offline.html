@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#194c3b" />
+    <title>Offline | Nourish Loop</title>
+    <style>
+      :root {
+        --cream: #f8f8f2;
+        --white: #ffffff;
+        --green: #194c3b;
+        --green-dark: #123c30;
+        --mint: #e4f2e8;
+        --text: #1a2e24;
+        --muted: #3d5245;
+        --border: #d4d9d0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--cream);
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      header {
+        height: 68px;
+        padding: 0 6%;
+        display: flex;
+        align-items: center;
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--green);
+        font-weight: 700;
+        font-size: 17px;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--green);
+        color: #ffffff;
+        font-size: 14px;
+      }
+
+      main {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 440px;
+        padding: 36px 28px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        text-align: center;
+        box-shadow: 0 4px 16px rgba(25, 76, 59, 0.06);
+      }
+
+      .icon-badge {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--mint);
+        color: var(--green);
+      }
+
+      .eyebrow {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-family: Georgia, serif;
+        font-size: 28px;
+        font-weight: 500;
+        color: var(--green);
+      }
+
+      p {
+        margin: 0 0 24px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .retry-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 12px 20px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--green);
+        color: #ffffff;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .retry-btn:hover {
+        background: var(--green-dark);
+      }
+
+      .status-note {
+        margin-top: 16px;
+        margin-bottom: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/" class="brand">
+        <span class="brand-mark">N</span>
+        <span>Nourish Loop</span>
+      </a>
+    </header>
+
+    <main>
+      <section class="card" role="status" aria-live="polite">
+        <div class="icon-badge" aria-hidden="true">
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="2" y1="2" x2="22" y2="22" />
+            <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+            <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+            <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+            <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+            <path d="M5 12.86a10 10 0 0 1 5.17-2.89" />
+            <line x1="12" y1="20" x2="12.01" y2="20" />
+          </svg>
+        </div>
+
+        <span class="eyebrow">CONNECTION LOST</span>
+        <h1>You&apos;re offline</h1>
+        <p>
+          Nourish Loop needs an internet connection to load this page. Check your
+          Wi-Fi or mobile data and try again.
+        </p>
+
+        <button
+          type="button"
+          class="retry-btn"
+          onclick="window.location.reload()"
+        >
+          Try Again
+        </button>
+
+        <p class="status-note">
+          This page will automatically reload when you&apos;re back online.
+        </p>
+      </section>
+    </main>
+
+    <script>
+      window.addEventListener("online", function () {
+        window.location.reload();
+      });
+    </script>
+  </body>
+</html>
