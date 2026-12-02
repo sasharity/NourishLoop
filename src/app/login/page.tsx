@@ -11,6 +11,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
@@ -53,63 +54,110 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="mb-6 text-2xl font-bold">Log in to your account</h1>
-
-      <form onSubmit={handleLogin} className="space-y-4">
-        <div>
-          <label htmlFor="email" className="block">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            className="w-full rounded border p-2"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="password" className="block">
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            className="w-full rounded border p-2"
-          />
-        </div>
-
-        <div className="text-right text-sm">
-          <Link href="/forgot-password" className="text-green-700 underline">
-            Forgot password?
+    <main className="min-h-screen bg-[var(--cream)] px-4 py-12 sm:px-6 flex flex-col items-center justify-center">
+      <div className="w-full max-w-md">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <Link href="/" className="mb-4 inline-flex items-center gap-2.5 text-[var(--green)] font-bold text-lg">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--green)] text-white text-sm font-bold">
+              NL
+            </span>
+            <span>Nourish Loop</span>
           </Link>
+          <span className="text-xs font-bold uppercase tracking-widest text-[var(--green)] mb-2">
+            Welcome back
+          </span>
+          <h1 className="text-3xl font-bold tracking-tight text-[var(--text)]">
+            Log in to your kitchen
+          </h1>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            Pick up your meal plans, saved recipes, and shopping lists.
+          </p>
         </div>
 
-        <TurnstileWidget onToken={setCaptchaToken} />
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--white)] p-6 sm:p-8 shadow-sm">
+          <form onSubmit={handleLogin} className="space-y-5">
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-1.5 block text-sm font-semibold text-[var(--text)]"
+              >
+                Email
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                required
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--white)] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 transition-colors focus:border-[var(--green)] focus:outline-none"
+              />
+            </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded bg-green-700 px-4 py-2 text-white disabled:opacity-50"
-        >
-          {isSubmitting ? 'Logging in…' : 'Log in'}
-        </button>
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-semibold text-[var(--text)]"
+                >
+                  Password
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-semibold text-[var(--green)] hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  required
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--white)] px-3.5 py-2.5 pr-16 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 transition-colors focus:border-[var(--green)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--muted)] hover:text-[var(--green)]"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </div>
 
-        <p role="status">{message}</p>
-      </form>
+            <TurnstileWidget onToken={setCaptchaToken} />
 
-      <p className="mt-4 text-sm">
-        Don&apos;t have an account?{' '}
-        <Link href="/signup" className="text-green-700 underline">
-          Sign up
-        </Link>
-      </p>
+            {message && (
+              <p
+                role="status"
+                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+              >
+                {message}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full rounded-full bg-[var(--green)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--green-dark)] disabled:opacity-50"
+            >
+              {isSubmitting ? 'Logging in…' : 'Log in'}
+            </button>
+          </form>
+        </div>
+
+        <p className="mt-6 text-center text-sm text-[var(--muted)]">
+          Don&apos;t have an account?{' '}
+          <Link href="/signup" className="font-semibold text-[var(--green)] hover:underline">
+            Sign up
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }
