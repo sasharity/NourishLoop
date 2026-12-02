@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/client";
 
 type Meal = {
   id: string;
@@ -149,10 +150,22 @@ export default function ShoppingListPage() {
       setWeek(getMonday(new Date()));
 
       try {
-        const savedMeals = localStorage.getItem(MEAL_PLAN_KEY);
+        const client = createClient();
+        const { data, error } = await client
+          .from("meal_plans")
+          .select("id, recipe_id, date, type");
 
-        if (savedMeals) {
-          setMeals(JSON.parse(savedMeals));
+        if (error) {
+          console.error("Could not load saved meals:", error.message);
+        } else if (active && data) {
+          setMeals(
+            data.map((row) => ({
+              id: row.id,
+              recipeId: row.recipe_id,
+              date: row.date,
+              type: row.type,
+            }))
+          );
         }
       } catch (error) {
         console.error("Could not load saved meals:", error);
