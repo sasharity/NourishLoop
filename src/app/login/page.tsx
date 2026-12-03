@@ -31,7 +31,7 @@ export default function LoginPage() {
         email,
         password,
         options: {
-          captchaToken: captchaToken || undefined,
+          // captchaToken: captchaToken || undefined,
         },
       });
 

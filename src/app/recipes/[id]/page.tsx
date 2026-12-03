@@ -64,7 +64,7 @@ export default function RecipeDetailPage() {
           await Promise.all([
             supabase
               .from("ingredients")
-              .select("name, quantity, unit")
+              .select("name, quantity")
               .eq("recipe_id", params.id),
 
             supabase
@@ -83,8 +83,8 @@ export default function RecipeDetailPage() {
           category: recipeData.category,
           image: recipeData.image ?? "",
           description: recipeData.description ?? "",
-          prepTime: recipeData.prep_time,
-          cookTime: recipeData.cook_time,
+          prepTime: Number(recipeData.prepTime ?? recipeData.prep_time ?? 0),
+          cookTime: Number(recipeData.cookTime ?? recipeData.cook_time ?? 0),
           calories: recipeData.calories ?? 0,
           protein: recipeData.protein ?? 0,
           carbs: recipeData.carbs ?? 0,
@@ -92,9 +92,9 @@ export default function RecipeDetailPage() {
           difficulty: recipeData.difficulty ?? "Easy",
           servings: recipeData.servings ?? 1,
 
-          ingredients: ingredientsResult.data.map((item) => ({
+          ingredients: (ingredientsResult.data ?? []).map((item) => ({
             name: item.name,
-            quantity: `${item.quantity} ${item.unit}`.trim(),
+            quantity: String(item.quantity ?? ""),
           })),
 
           instructions: instructionsResult.data.map(
@@ -125,7 +125,6 @@ export default function RecipeDetailPage() {
     };
   }, [params.id]);
 
-  const [unused] = useState(false);
 
   if (loading) {
     return (
