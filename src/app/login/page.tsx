@@ -5,14 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { sanitizeNextPath } from '@/lib/auth-routes';
-import TurnstileWidget from '@/components/TurnstileWidget';
 
 export default function LoginPage() {
   const router = useRouter();
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState('');
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,9 +28,6 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
-        options: {
-          captchaToken: captchaToken || undefined,
-        },
       });
 
       if (error) {
@@ -130,8 +125,6 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <TurnstileWidget onToken={setCaptchaToken} />
-
             {message && (
               <p
                 role="status"
@@ -152,7 +145,7 @@ export default function LoginPage() {
         </div>
 
         <p className="mt-6 text-center text-sm text-[var(--muted)]">
-          Don&apos;t have an account?{' '}
+          Don't have an account?{' '}
           <Link href="/signup" className="font-semibold text-[var(--green)] hover:underline">
             Sign up
           </Link>
