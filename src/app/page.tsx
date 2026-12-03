@@ -8,11 +8,6 @@ import { useFavorites } from "@/components/FavoritesProvider";
 import type { Recipe } from "@/data/recipes";
 import { createClient } from "@/lib/supabase/client";
 
-const filterPills = [
-  { label: "All Recipes", href: "/recipes", active: true },
-  { label: "High Protein", href: "/recipes?q=protein", active: false },
-  { label: "Under 25 mins", href: "/recipes", active: false },
-];
 
 export default function HomePage() {
   const router = useRouter();
@@ -143,22 +138,6 @@ export default function HomePage() {
               →
             </button>
           </form>
-
-          <div className="flex flex-wrap gap-2">
-            {filterPills.map((pill) => (
-              <Link
-                key={pill.label}
-                href={pill.href}
-                className={
-                  pill.active
-                    ? "rounded-full bg-emerald-900 px-3.5 py-1.5 text-xs font-semibold text-white"
-                    : "rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 hover:border-emerald-700"
-                }
-              >
-                {pill.label}
-              </Link>
-            ))}
-          </div>
         </section>
 
         {/* Curated For You */}
