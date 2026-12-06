@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { supabase } from "@/lib/supabase";
+import { useFavorites } from "@/components/FavoritesProvider";
 
 type RecipeDetail = {
   id: string;
@@ -36,6 +37,10 @@ export default function RecipeDetailPage() {
   const [checkedIngredients, setCheckedIngredients] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+
+  /* Add Favorite Const */
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const saved = recipe ? isFavorite(recipe.id) : false;
 
   useEffect(() => {
     let cancelled = false;
@@ -274,14 +279,12 @@ export default function RecipeDetailPage() {
                 ))}
               </div>
 
-              <button
-                className="primary-button full-button"
-                onClick={() =>
-                  alert("Shopping list integration will be connected later.")
-                }
-              >
-                + Add ingredients to shopping list
-              </button>
+            <button
+              className="primary-button full-button"
+              onClick={() => toggleFavorite(recipe.id)}
+            >
+              {saved ? "Saved to Favorites" : "Save to Favorites"}
+            </button>
             </section>
           </div>
 
