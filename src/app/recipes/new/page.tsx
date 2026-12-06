@@ -83,11 +83,24 @@ export default function NewRecipePage() {
     const recipeId = crypto.randomUUID();
 
     try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+
+      if (!user) {
+        setErrorMessage("Please log in to create a recipe.");
+        return;
+      }
+
       // 1. Save recipe details
       const { error: recipeError } = await supabase
         .from("recipes")
         .insert({
           id: recipeId,
+          user_id: user.id,
           title: title.trim(),
           category,
           image: image.trim() || null,
