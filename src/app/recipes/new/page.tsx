@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/client";
 
 type IngredientInput = {
   name: string;
@@ -83,6 +83,8 @@ export default function NewRecipePage() {
     const recipeId = crypto.randomUUID();
 
     try {
+      const supabase = createClient();
+
       const {
         data: { user },
         error: userError,
