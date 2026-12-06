@@ -107,14 +107,15 @@ export default function NewRecipePage() {
           category,
           image: image.trim() || null,
           description: description.trim() || null,
-          prep_time: Number(prepTime),
-          cook_time: Number(cookTime),
+          prepTime: Number(prepTime),
+          cookTime: Number(cookTime),
           servings: Number(servings),
           difficulty,
           calories: calories ? Number(calories) : 0,
           protein: protein ? Number(protein) : 0,
           carbs: carbs ? Number(carbs) : 0,
           fat: fat ? Number(fat) : 0,
+          rating: 0,
         });
 
       if (recipeError) throw recipeError;
@@ -126,8 +127,7 @@ export default function NewRecipePage() {
           validIngredients.map((ingredient) => ({
             recipe_id: recipeId,
             name: ingredient.name.trim(),
-            quantity: ingredient.quantity,
-            unit: ingredient.unit,
+            quantity: `${ingredient.quantity} ${ingredient.unit}`.trim(),
           }))
         );
 
